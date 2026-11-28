@@ -1,0 +1,33 @@
+# ============================================================
+# Hu Tao Voice Converter — Dependencies
+# ============================================================
+# PERHATIAN: Untuk CPU-only (tanpa NVIDIA GPU), install dengan:
+#
+#   pip install -r requirements.txt
+#
+# PyTorch CPU akan diinstall otomatis dari constraints di bawah.
+# Jangan install torch dari PyPI biasa — akan download versi CUDA (~2GB)!
+# ============================================================
+
+# ── Core RVC Engine ──────────────────────────────────────────
+# rvc-python: wrapper RVC untuk Python/CLI
+# https://github.com/daswer123/rvc-python
+rvc-python>=0.1.5
+
+# ── Configuration ────────────────────────────────────────────
+python-dotenv>=1.0.0
+
+# ── API Backend (Phase 3) ─────────────────────────────────────
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# ── Audio utilities ───────────────────────────────────────────
+# Untuk beberapa operasi audio tambahan
+scipy>=1.11.0
+
+# ── Progress display (CLI) ────────────────────────────────────
+tqdm>=4.65.0
+
+# ── Aiofiles (untuk FastAPI file serving) ────────────────────
+aiofiles>=23.0.0

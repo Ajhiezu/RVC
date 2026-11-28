@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hu Tao AI Voice Converter — Local Offline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f0c10;
+      --bg-card: rgba(26, 20, 28, 0.75);
+      --bg-card-hover: rgba(36, 28, 40, 0.85);
+      --border-color: rgba(239, 68, 68, 0.2);
+      --border-glow: rgba(244, 63, 94, 0.4);
+      --accent-red: #e11d48;
+      --accent-crimson: #be123c;
+      --accent-amber: #f59e0b;
+      --accent-gradient: linear-gradient(135deg, #e11d48 0%, #f97316 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-main: 'Outfit', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(225, 29, 72, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(15, 12, 16, 0.9) 0%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 20px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .badge-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      background: rgba(225, 29, 72, 0.12);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.3);
+    }
+
+    .badge-offline {
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-cpu {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Cards */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card:hover {
+      border-color: var(--border-glow);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--text-main);
+    }
+
+    .card-title svg {
+      width: 20px;
+      height: 20px;
+      color: var(--accent-red);
+    }
+
+    /* Upload Area */
+    .upload-zone {
+      border: 2px dashed rgba(225, 29, 72, 0.35);
+      border-radius: var(--radius-md);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(15, 12, 16, 0.4);
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent-red);
+      background: rgba(225, 29, 72, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      color: var(--accent-red);
+      opacity: 0.85;
+    }
+
+    .upload-text {
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .upload-subtext {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .file-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(225, 29, 72, 0.08);
+      border: 1px solid rgba(225, 29, 72, 0.25);
+      border-radius: var(--radius-md);
+      margin-top: 14px;
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .file-name {
+      font-weight: 500;
+      font-size: 0.92rem;
+      color: #fbcfe8;
+    }
+
+    .file-size {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .btn-remove-file {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      transition: color 0.2s;
+    }
+
+    .btn-remove-file:hover {
+      color: var(--danger);
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .param-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #fb7185;
+      font-weight: 600;
+      background: rgba(225, 29, 72, 0.12);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .helper-text {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      line-height: 1.3;
+    }
+
+    /* Form Controls */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+      margin: 6px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(225, 29, 72, 0.8);
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    select, input[type="text"] {
+      background: rgba(15, 12, 16, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--accent-red);
+    }
+
+    /* Action Button */
+    .btn-convert {
+      background: var(--accent-gradient);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px 28px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .btn-convert:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(225, 29, 72, 0.5);
+    }
+
+    .btn-convert:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* Progress Section */
+    .progress-section {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .progress-stage {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #fbcfe8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(225, 29, 72, 0.3);
+      border-top-color: var(--accent-red);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-percent {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent-red);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-gradient);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 12px rgba(225, 29, 72, 0.6);
+    }
+
+    .progress-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .metric-box {
+      background: rgba(15, 12, 16, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .btn-cancel {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      align-self: center;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fee2e2;
+    }
+
+    /* Result Card */
+    .result-section {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .result-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #a7f3d0;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 500;
+    }
+
+    .audio-player-wrap {
+      background: rgba(15, 12, 16, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    audio {
+      width: 100%;
+      height: 38px;
+      outline: none;
+    }
+
+    .download-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-download {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-download:hover {
+      background: rgba(225, 29, 72, 0.18);
+      border-color: var(--accent-red);
+      color: #fbcfe8;
+    }
+
+    .btn-reset {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+      align-self: center;
+      margin-top: 6px;
+    }
+
+    .btn-reset:hover {
+      color: var(--text-main);
+    }
+
+    /* Error Toast */
+    .error-card {
+      display: none;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header>
+    <div class="badge-wrap">
+      <span class="badge badge-offline"><span class="dot"></span> 100% Offline Local</span>
+      <span class="badge badge-cpu"><span class="dot"></span> CPU Inference Mode</span>
+      <span class="badge"><span class="dot"></span> Hu Tao RVC v2</span>
+    </div>
+    <h1>Hu Tao Voice Converter</h1>
+    <p class="subtitle">Ubah audio suara menjadi karakter Hu Tao secara lokal dan hemat memori</p>
+  </header>
+
+  <!-- Error Card -->
+  <div id="errorCard" class="error-card"></div>
+
+  <!-- Main Conversion Form Card -->
+  <div id="formCard" class="glass-card">
+    <div class="card-title">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
+      </svg>
+      Input File Audio
+    </div>
+
+    <!-- Upload Area -->
+    <div class="upload-zone" id="dropZone">
+      <input type="file" id="audioFileInput" accept=".wav,.mp3,.m4a,.ogg,.flac,.aac">
+      <svg class="upload-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+      </svg>
+      <div class="upload-text">Klik untuk memilih file audio atau drag & drop ke sini</div>
+      <div class="upload-subtext">Mendukung WAV, MP3, M4A, OGG, FLAC (termasuk rekaman panjang hingga 30+ menit)</div>
+    </div>
+
+    <!-- File Preview Item -->
+    <div class="file-preview" id="filePreview">
+      <div class="file-info">
+        <svg style="width: 24px; height: 24px; color: var(--accent-red);" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+        </svg>
+        <div>
+          <div class="file-name" id="previewFileName">audio.wav</div>
+          <div class="file-size" id="previewFileSize">0 KB</div>
+        </div>
+      </div>
+      <button class="btn-remove-file" id="btnRemoveFile" title="Hapus file">
+        <svg style="width: 18px; height: 18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Parameters Section -->
+    <div class="card-title" style="margin-top: 28px;">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+      </svg>
+      Pengaturan Conversion
+    </div>
+
+    <div class="settings-grid">
+      <!-- Pitch -->
+      <div class="form-group">
+        <div class="label-row">
+          <label for="pitchInput">Pitch / Transpose</label>
+          <span class="param-val" id="pitchVal">0 semitones</span>
+        </div>
+        <input type="range" id="pitchInput" min="-12" max="12" step="1" value="0">
+        <div class="helper-text">0 = suara asli, +12 = naik 1 oktaf (cocok suara pria ke wanita), -12 = turun</div>
+      </div>
+
+      <!-- F0 Method -->
+      <div class="form-group">
+        <div class="label-row">
+          <label for="f0Select">F0 Method (Pitch Extraction)</label>
+        </div>
+        <select id="f0Select">
+          <option value="rmvpe" selected>RMVPE (Sangat Direkomendasikan CPU)</option>
+          <option value="harvest">Harvest (Stabil, Lambat)</option>
+          <option value="pm">PM (Cepat, Kualitas Rendah)</option>
+          <option value="crepe">Crepe (Akurat, Butuh Resource)</option>
+        </select>
+        <div class="helper-text">Algoritma ekstraksi nada suara untuk intonasi Hu Tao</div>
+      </div>
+
+      <!-- Index Rate -->
+      <div class="form-group">
+        <div class="label-row">
+          <label for="indexRateInput">Index Rate (Timbre Similarity)</label>
+          <span class="param-val" id="indexRateVal">0.75</span>
+        </div>
+        <input type="range" id="indexRateInput" min="0" max="1" step="0.05" value="0.75">
+        <div class="helper-text">Seberapa mirip timbre dengan model Hu Tao (0.0 - 1.0)</div>
+      </div>
+
+      <!-- Chunk Duration -->
+      <div class="form-group">
+        <div class="label-row">
+          <label for="chunkDurationInput">Chunk Duration</label>
+          <span class="param-val" id="chunkDurationVal">30 detik</span>
+        </div>
+        <input type="range" id="chunkDurationInput" min="10" max="90" step="5" value="30">
+        <div class="helper-text">Potongan audio per proses. 30s aman untuk RAM 8 GB</div>
+      </div>
+
+      <!-- Consonant Protection -->
+      <div class="form-group">
+        <div class="label-row">
+          <label for="protectInput">Consonant Protection</label>
+          <span class="param-val" id="protectVal">0.33</span>
+        </div>
+        <input type="range" id="protectInput" min="0" max="0.5" step="0.01" value="0.33">
+        <div class="helper-text">Melindungi suara nafas & konsonan dari distorsi</div>
+      </div>
+
+      <!-- Output Format -->
+      <div class="form-group">
+        <div class="label-row">
+          <label for="formatSelect">Format Output</label>
+        </div>
+        <select id="formatSelect">
+          <option value="both" selected>WAV + MP3 (Keduanya)</option>
+          <option value="wav">WAV Saja (Lossless)</option>
+          <option value="mp3">MP3 Saja (Ukuran Ringan)</option>
+        </select>
+        <div class="helper-text">Hasil akhir setelah penggabungan semua chunk</div>
+      </div>
+    </div>
+
+    <!-- Action Button -->
+    <div style="margin-top: 28px;">
+      <button class="btn-convert" id="btnStart" disabled>
+        <svg style="width: 20px; height: 20px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Mulai Conversion
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress Section Card -->
+  <div id="progressCard" class="glass-card progress-section">
+    <div class="progress-header">
+      <div class="progress-stage">
+        <div class="spinner"></div>
+        <span id="stageLabel">Menyiapkan konversi...</span>
+      </div>
+      <div class="progress-percent" id="percentLabel">0.0%</div>
+    </div>
+
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+
+    <div class="progress-metrics">
+      <div class="metric-box">
+        <div class="metric-label">Current Chunk</div>
+        <div class="metric-value" id="chunkMetric">0 / 0</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Waktu Berjalan</div>
+        <div class="metric-value" id="elapsedMetric">00:00</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Estimasi Sisa (ETA)</div>
+        <div class="metric-value" id="etaMetric">--:--</div>
+      </div>
+    </div>
+
+    <button class="btn-cancel" id="btnCancel">Batalkan Proses</button>
+  </div>
+
+  <!-- Result Card -->
+  <div id="resultCard" class="glass-card result-section">
+    <div class="result-banner">
+      <svg style="width: 24px; height: 24px; color: var(--success); flex-shrink: 0;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>Conversion Berhasil! Audio Hu Tao siap didengarkan dan diunduh.</span>
+    </div>
+
+    <div class="audio-player-wrap">
+      <label style="font-size: 0.8rem; color: var(--text-muted);">Preview Audio Hasil:</label>
+      <audio id="audioPreviewPlayer" controls></audio>
+    </div>
+
+    <div class="download-btns">
+      <a href="#" class="btn-download" id="downloadWavBtn" style="display: none;">
+        <svg style="width: 18px; height: 18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        Download WAV
+      </a>
+      <a href="#" class="btn-download" id="downloadMp3Btn" style="display: none;">
+        <svg style="width: 18px; height: 18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        Download MP3
+      </a>
+    </div>
+
+    <button class="btn-reset" id="btnResetAll">Konversi Audio Lainnya</button>
+  </div>
+
+  <footer>
+    Hu Tao AI Voice Converter &bull; Local CPU Engine &bull; Memory-Safe Sequential Chunks
+  </footer>
+</div>
+
+<script>
+  let selectedFile = null;
+  let activeJobId = null;
+  let pollInterval = null;
+
+  // DOM Elements
+  const dropZone = document.getElementById('dropZone');
+  const audioFileInput = document.getElementById('audioFileInput');
+  const filePreview = document.getElementById('filePreview');
+  const previewFileName = document.getElementById('previewFileName');
+  const previewFileSize = document.getElementById('previewFileSize');
+  const btnRemoveFile = document.getElementById('btnRemoveFile');
+  const btnStart = document.getElementById('btnStart');
+  const errorCard = document.getElementById('errorCard');
+
+  // Sliders & Values
+  const pitchInput = document.getElementById('pitchInput');
+  const pitchVal = document.getElementById('pitchVal');
+  const f0Select = document.getElementById('f0Select');
+  const indexRateInput = document.getElementById('indexRateInput');
+  const indexRateVal = document.getElementById('indexRateVal');
+  const chunkDurationInput = document.getElementById('chunkDurationInput');
+  const chunkDurationVal = document.getElementById('chunkDurationVal');
+  const protectInput = document.getElementById('protectInput');
+  const protectVal = document.getElementById('protectVal');
+  const formatSelect = document.getElementById('formatSelect');
+
+  // Progress Section Elements
+  const formCard = document.getElementById('formCard');
+  const progressCard = document.getElementById('progressCard');
+  const stageLabel = document.getElementById('stageLabel');
+  const percentLabel = document.getElementById('percentLabel');
+  const progressBar = document.getElementById('progressBar');
+  const chunkMetric = document.getElementById('chunkMetric');
+  const elapsedMetric = document.getElementById('elapsedMetric');
+  const etaMetric = document.getElementById('etaMetric');
+  const btnCancel = document.getElementById('btnCancel');
+
+  // Result Section Elements
+  const resultCard = document.getElementById('resultCard');
+  const audioPreviewPlayer = document.getElementById('audioPreviewPlayer');
+  const downloadWavBtn = document.getElementById('downloadWavBtn');
+  const downloadMp3Btn = document.getElementById('downloadMp3Btn');
+  const btnResetAll = document.getElementById('btnResetAll');
+
+  // Slider change listeners
+  pitchInput.addEventListener('input', () => {
+    const v = parseInt(pitchInput.value);
+    pitchVal.textContent = (v > 0 ? '+' : '') + v + ' semitones';
+  });
+
+  indexRateInput.addEventListener('input', () => {
+    indexRateVal.textContent = parseFloat(indexRateInput.value).toFixed(2);
+  });
+
+  chunkDurationInput.addEventListener('input', () => {
+    chunkDurationVal.textContent = chunkDurationInput.value + ' detik';
+  });
+
+  protectInput.addEventListener('input', () => {
+    protectVal.textContent = parseFloat(protectInput.value).toFixed(2);
+  });
+
+  // File Upload Handlers
+  function handleFileSelected(file) {
+    if (!file) return;
+    selectedFile = file;
+    previewFileName.textContent = file.name;
+    previewFileSize.textContent = formatBytes(file.size);
+    dropZone.style.display = 'none';
+    filePreview.style.display = 'flex';
+    btnStart.disabled = false;
+    hideError();
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    else if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    else return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  audioFileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      handleFileSelected(e.target.files[0]);
+    }
+  });
+
+  btnRemoveFile.addEventListener('click', () => {
+    selectedFile = null;
+    audioFileInput.value = '';
+    filePreview.style.display = 'none';
+    dropZone.style.display = 'block';
+    btnStart.disabled = true;
+  });
+
+  // Drag & Drop
+  ['dragenter', 'dragover'].forEach(eventName => {
+    dropZone.addEventListener(eventName, (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    }, false);
+  });
+
+  ['dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+    }, false);
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    if (e.dataTransfer.files.length > 0) {
+      handleFileSelected(e.dataTransfer.files[0]);
+    }
+  });
+
+  function showError(msg) {
+    errorCard.textContent = msg;
+    errorCard.style.display = 'block';
+  }
+
+  function hideError() {
+    errorCard.style.display = 'none';
+  }
+
+  // Start Conversion
+  btnStart.addEventListener('click', async () => {
+    if (!selectedFile) return;
+
+    hideError();
+    btnStart.disabled = true;
+
+    const formData = new FormData();
+    formData.append('audio', selectedFile);
+    formData.append('pitch', pitchInput.value);
+    formData.append('f0_method', f0Select.value);
+    formData.append('index_rate', indexRateInput.value);
+    formData.append('chunk_duration', chunkDurationInput.value);
+    formData.append('protect', protectInput.value);
+    formData.append('output_format', formatSelect.value);
+
+    try {
+      const response = await fetch('/api/convert', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.detail || 'Gagal memulai konversi');
+      }
+
+      const data = await response.json();
+      activeJobId = data.job_id;
+
+      // Switch to progress view
+      formCard.style.display = 'none';
+      progressCard.style.display = 'flex';
+      resultCard.style.display = 'none';
+
+      // Start Polling
+      startProgressPolling();
+
+    } catch (err) {
+      showError(err.message);
+      btnStart.disabled = false;
+    }
+  });
+
+  // Polling Progress
+  function startProgressPolling() {
+    if (pollInterval) clearInterval(pollInterval);
+
+    pollInterval = setInterval(async () => {
+      if (!activeJobId) return;
+
+      try {
+        const res = await fetch(`/api/jobs/${activeJobId}/progress`);
+        if (!res.ok) return;
+
+        const p = await res.json();
+
+        // Update UI
+        stageLabel.textContent = p.stage || 'Memproses...';
+        percentLabel.textContent = p.percent.toFixed(1) + '%';
+        progressBar.style.width = p.percent + '%';
+        chunkMetric.textContent = `${p.current_chunk} / ${p.total_chunks || '?'}`;
+        elapsedMetric.textContent = p.elapsed || '00:00';
+        etaMetric.textContent = p.eta || '--:--';
+
+        if (p.status === 'completed') {
+          clearInterval(pollInterval);
+          showCompletion(p);
+        } else if (p.status === 'failed') {
+          clearInterval(pollInterval);
+          progressCard.style.display = 'none';
+          formCard.style.display = 'block';
+          btnStart.disabled = false;
+          showError(p.error || 'Konversi gagal dilakukan.');
+        } else if (p.status === 'cancelled') {
+          clearInterval(pollInterval);
+          progressCard.style.display = 'none';
+          formCard.style.display = 'block';
+          btnStart.disabled = false;
+          showError('Proses dibatalkan.');
+        }
+
+      } catch (err) {
+        console.error('Polling error:', err);
+      }
+    }, 1500);
+  }
+
+  // Cancel Job
+  btnCancel.addEventListener('click', async () => {
+    if (!activeJobId) return;
+    try {
+      await fetch(`/api/jobs/${activeJobId}/cancel`, { method: 'POST' });
+    } catch (e) {
+      console.error(e);
+    }
+  });
+
+  // Completion View
+  function showCompletion(p) {
+    progressCard.style.display = 'none';
+    resultCard.style.display = 'flex';
+
+    const wavUrl = `/api/jobs/${activeJobId}/download/wav`;
+    const mp3Url = `/api/jobs/${activeJobId}/download/mp3`;
+
+    if (p.output_wav) {
+      downloadWavBtn.href = wavUrl;
+      downloadWavBtn.style.display = 'flex';
+      audioPreviewPlayer.src = wavUrl;
+    } else if (p.output_mp3) {
+      downloadMp3Btn.href = mp3Url;
+      downloadMp3Btn.style.display = 'flex';
+      audioPreviewPlayer.src = mp3Url;
+    }
+
+    if (p.output_mp3 && p.output_wav) {
+      downloadMp3Btn.href = mp3Url;
+      downloadMp3Btn.style.display = 'flex';
+    }
+  }
+
+  // Reset
+  btnResetAll.addEventListener('click', () => {
+    activeJobId = null;
+    selectedFile = null;
+    audioFileInput.value = '';
+    filePreview.style.display = 'none';
+    dropZone.style.display = 'block';
+    btnStart.disabled = true;
+
+    resultCard.style.display = 'none';
+    progressCard.style.display = 'none';
+    formCard.style.display = 'block';
+    hideError();
+  });
+</script>
+</body>
+</html>
